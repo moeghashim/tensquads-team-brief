@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tensquads — Unified Team Brief (MVP Squad + Decision 1 + Menu Pipeline)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #ea580c;
+      --chart-2: #7c3aed;
+      --chart-3: #0891b2;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --card: #111827;
+        --border: #1f2937;
+        --foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-1: #fb923c;
+        --chart-2: #a78bfa;
+        --chart-3: #22d3ee;
+      }
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    .node-box, .bot-card { cursor: pointer; transition: opacity 0.2s ease, border-color 0.2s ease; }
+    .edge-path { transition: opacity 0.2s ease; }
+    .dimmed { opacity: 0.32; }
+    .panel-hidden { display: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Top Header & Executive Summary -->
+    <header class="pb-5 border-b border-[var(--border)] space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+            <span>tensquads</span>
+            <span class="text-[var(--muted-foreground)]">·</span>
+            <span>Unified MVP Team Brief</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+            One Squad. One Fast Decision Engine. Zero Bloat.
+          </h1>
+          <p class="text-sm text-[var(--muted-foreground)] max-w-2xl">
+            Everything the team needs to understand what we're building for Pilot #1: <strong class="text-[var(--foreground)]">the 4-bot compounding loop</strong>, how <strong class="text-[var(--foreground)]">Gemini Decision 1</strong> speeds up every bot, and how <strong class="text-[var(--foreground)]">Angkor's interactive menu</strong> works without ordering.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)]">4 MVP Bots</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Gemini Decision 1</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">No Kyoto · No Ordering</span>
+        </div>
+      </div>
+
+      <!-- Main Section Tabs -->
+      <nav class="flex gap-2 overflow-x-auto whitespace-nowrap pt-1" role="tablist" aria-label="Team brief sections">
+        <button data-main-tab="squad" class="main-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition">
+          1. The Squad &amp; Loop
+        </button>
+        <button data-main-tab="decision" class="main-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] transition">
+          2. Gemini Decision 1 (Performance &amp; Use Cases)
+        </button>
+        <button data-main-tab="menu" class="main-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] transition">
+          3. Angkor's 4-Stage Menu Pipeline
+        </button>
+      </nav>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 1: THE SQUAD & COMPOUNDING LOOP                     -->
+    <!-- ========================================================= -->
+    <main id="panel-squad" class="space-y-6">
+      <!-- Interactive Loop Diagram -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">How the 3-Bot Compounding Loop Works</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Click any bot to highlight its connections and responsibilities.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="bot-filter-bar">
+            <button data-bot="all" class="bot-filter-btn px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">All</button>
+            <button data-bot="petra" class="bot-filter-btn px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--background)] border border-[var(--border)]">Petra</button>
+            <button data-bot="machu" class="bot-filter-btn px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--background)] border border-[var(--border)]">Machu</button>
+            <button data-bot="angkor" class="bot-filter-btn px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--background)] border border-[var(--border)]">Angkor</button>
+            <button data-bot="greenwich" class="bot-filter-btn px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--background)] border border-[var(--border)]">Greenwich</button>
+          </div>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+          <svg viewBox="0 0 860 350" class="w-full min-w-[640px] h-auto" role="img" aria-label="tensquads MVP compounding loop diagram">
+            <defs>
+              <marker id="arr-primary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+              </marker>
+              <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+              </marker>
+              <marker id="arr-success" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)" />
+              </marker>
+            </defs>
+
+            <!-- Edges -->
+            <line data-edge="petra" class="edge-path" x1="175" y1="168" x2="295" y2="168" stroke="var(--primary)" stroke-width="2.5" marker-end="url(#arr-primary)" marker-start="url(#arr-primary)" />
+            <rect data-edge="petra" class="edge-path" x="188" y="138" width="96" height="22" rx="11" fill="var(--background)" stroke="var(--border)" stroke-width="1" />
+            <text data-edge="petra" class="edge-path" x="236" y="153" text-anchor="middle" font-size="12" fill="var(--foreground)" font-weight="600">1-Tap Approve</text>
+
+            <path data-edge="machu petra" class="edge-path" d="M 555 72 C 470 72, 465 130, 448 145" fill="none" stroke="var(--chart-1)" stroke-width="2.2" marker-end="url(#arr-muted)" />
+            <text data-edge="machu petra" class="edge-path" x="492" y="64" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Gaps &amp; counter-offers</text>
+
+            <line data-edge="petra angkor" class="edge-path" x1="450" y1="172" x2="552" y2="172" stroke="var(--chart-2)" stroke-width="2.2" marker-end="url(#arr-muted)" />
+            <text data-edge="petra angkor" class="edge-path" x="502" y="162" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Menu &amp; promos</text>
+
+            <path data-edge="petra greenwich" class="edge-path" d="M 448 198 C 465 225, 470 278, 552 278" fill="none" stroke="var(--chart-3)" stroke-width="2.2" marker-end="url(#arr-muted)" />
+            <text data-edge="petra greenwich" class="edge-path" x="490" y="294" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Posts &amp; replies</text>
+
+            <path data-edge="greenwich angkor" class="edge-path" d="M 790 250 C 835 230, 835 205, 792 188" fill="none" stroke="var(--success)" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-success)" />
+            <text data-edge="greenwich angkor" class="edge-path" x="802" y="222" text-anchor="middle" font-size="12" fill="var(--success)" font-weight="600">Read Raves</text>
+
+            <path data-edge="greenwich petra" class="edge-path" d="M 555 304 C 415 322, 375 268, 375 224" fill="none" stroke="var(--muted-foreground)" stroke-width="1.8" stroke-dasharray="4 4" marker-end="url(#arr-muted)" />
+            <text data-edge="greenwich petra" class="edge-path" x="422" y="328" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Weekly sentiment &amp; signals</text>
+
+            <!-- Nodes -->
+            <g class="node-box" data-node="owner">
+              <rect x="20" y="128" width="150" height="80" rx="12" fill="var(--background)" stroke="var(--border)" stroke-width="2" />
+              <text x="95" y="158" text-anchor="middle" font-size="15" font-weight="700" fill="var(--foreground)">Restaurant Owner</text>
+              <text x="95" y="178" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Talks only to Petra</text>
+              <text x="95" y="195" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Approves risky actions</text>
+            </g>
+
+            <g class="node-box" data-node="petra">
+              <rect x="300" y="120" width="150" height="98" rx="14" fill="var(--background)" stroke="var(--primary)" stroke-width="2.5" />
+              <text x="375" y="148" text-anchor="middle" font-size="16" font-weight="700" fill="var(--primary)">Petra</text>
+              <text x="375" y="168" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">Coordinator &amp; Brain</text>
+              <text x="375" y="187" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Decision 1 routing</text>
+              <text x="375" y="204" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Sole memory writer</text>
+            </g>
+
+            <g class="node-box" data-node="machu">
+              <rect x="558" y="26" width="232" height="86" rx="12" fill="var(--background)" stroke="var(--chart-1)" stroke-width="2" />
+              <text x="574" y="52" font-size="15" font-weight="700" fill="var(--foreground)">1. Machu</text>
+              <text x="774" y="52" text-anchor="end" font-size="12" font-weight="600" fill="var(--chart-1)">Market Radar</text>
+              <text x="574" y="73" font-size="12" fill="var(--muted-foreground)">Maps, websites &amp; local delivery apps</text>
+              <text x="574" y="92" font-size="12" fill="var(--muted-foreground)">Drafts proactive counter-offers</text>
+            </g>
+
+            <g class="node-box" data-node="angkor">
+              <rect x="558" y="132" width="232" height="86" rx="12" fill="var(--background)" stroke="var(--chart-2)" stroke-width="2" />
+              <text x="574" y="158" font-size="15" font-weight="700" fill="var(--foreground)">2. Angkor</text>
+              <text x="774" y="158" text-anchor="end" font-size="12" font-weight="600" fill="var(--chart-2)">Interactive Menu</text>
+              <text x="574" y="179" font-size="12" fill="var(--muted-foreground)">Voice/text multi-language &amp; visuals</text>
+              <text x="574" y="198" font-size="12" fill="var(--muted-foreground)">Kosher, Halal, allergy &amp; group filters</text>
+            </g>
+
+            <g class="node-box" data-node="greenwich">
+              <rect x="558" y="238" width="232" height="86" rx="12" fill="var(--background)" stroke="var(--chart-3)" stroke-width="2" />
+              <text x="574" y="264" font-size="15" font-weight="700" fill="var(--foreground)">3. Greenwich</text>
+              <text x="774" y="264" text-anchor="end" font-size="12" font-weight="600" fill="var(--chart-3)">Maps &amp; Reviews</text>
+              <text x="574" y="285" font-size="12" fill="var(--muted-foreground)">Brand-voice replies &amp; 1–3★ escalations</text>
+              <text x="574" y="304" font-size="12" fill="var(--muted-foreground)">Google posts &amp; dish rave mining</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 4 Bot Feature Cards -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <article data-card="petra" class="bot-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold">Petra</h3>
+              <p class="text-xs font-medium text-[var(--primary)]">Coordinator &amp; Closed-Loop Brain</p>
+            </div>
+            <span class="px-2 py-0.5 rounded text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Owner-Facing</span>
+          </div>
+          <ul class="space-y-1.5 text-sm text-[var(--muted-foreground)] list-disc pl-4">
+            <li><strong class="text-[var(--foreground)]">Single interface:</strong> One chat thread with 1-tap OpenUI approval cards for risky actions.</li>
+            <li><strong class="text-[var(--foreground)]">Weekly plays:</strong> Turns Machu gaps + Greenwich signals into 1–2 concrete weekly moves.</li>
+            <li><strong class="text-[var(--foreground)]">Confidence escalation:</strong> Uses Decision 1 calibrated probabilities—low confidence automatically asks the owner.</li>
+          </ul>
+        </article>
+
+        <article data-card="machu" class="bot-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold">Machu</h3>
+              <p class="text-xs font-medium" style="color: var(--chart-1)">Market Positioning &amp; Proactive Strategist</p>
+            </div>
+            <span class="px-2 py-0.5 rounded text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Specialist #1</span>
+          </div>
+          <ul class="space-y-1.5 text-sm text-[var(--muted-foreground)] list-disc pl-4">
+            <li><strong class="text-[var(--foreground)]">Day-1 Positioning Dossier:</strong> Maps top 5–10 local rivals' menus, prices, pain points, and top hits.</li>
+            <li><strong class="text-[var(--foreground)]">Global market-aware sources:</strong> Google Maps + public sites required; local delivery apps (Uber Eats, Deliveroo, DoorDash, Yemeksepeti, etc.) checked best-effort.</li>
+            <li><strong class="text-[var(--foreground)]">Proactive Weekly Pulse:</strong> Drafts quote-backed counter-offers for Petra to pitch.</li>
+          </ul>
+        </article>
+
+        <article data-card="angkor" class="bot-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold">Angkor</h3>
+              <p class="text-xs font-medium" style="color: var(--chart-2)">Futuristic Interactive Menu &amp; Site</p>
+            </div>
+            <span class="px-2 py-0.5 rounded text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">No Ordering in MVP</span>
+          </div>
+          <ul class="space-y-1.5 text-sm text-[var(--muted-foreground)] list-disc pl-4">
+            <li><strong class="text-[var(--foreground)]">Studio visuals &amp; visual ingredients:</strong> Hero dish photography + visual ingredient &amp; allergen spotlight.</li>
+            <li><strong class="text-[var(--foreground)]">Written &amp; spoken multi-language:</strong> Diners browse, type, or speak in their own language.</li>
+            <li><strong class="text-[var(--foreground)]">Smart dietary &amp; group filtering:</strong> Real-time filtering for Kosher, Halal, allergies, spice, and mixed groups.</li>
+            <li><strong class="text-[var(--foreground)]">"Read Raves" &amp; live edits:</strong> Pulls dish praise from Greenwich; owner updates items via Petra.</li>
+          </ul>
+        </article>
+
+        <article data-card="greenwich" class="bot-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold">Greenwich</h3>
+              <p class="text-xs font-medium" style="color: var(--chart-3)">Google Maps &amp; Review Conversion</p>
+            </div>
+            <span class="px-2 py-0.5 rounded text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Specialist #3</span>
+          </div>
+          <ul class="space-y-1.5 text-sm text-[var(--muted-foreground)] list-disc pl-4">
+            <li><strong class="text-[var(--foreground)]">Smart review replies:</strong> Auto-replies to 4–5★ in brand voice; escalates 1–3★ to Petra with drafted de-escalation.</li>
+            <li><strong class="text-[var(--foreground)]">Active Google Maps profile:</strong> Keeps hours, photos, Angkor menu link, and weekly promo posts fresh.</li>
+            <li><strong class="text-[var(--foreground)]">Review-to-Menu social proof:</strong> Extracts dish raves for Angkor's menu cards and weekly signals for Petra.</li>
+          </ul>
+        </article>
+      </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 2: GEMINI DECISION 1 (PERFORMANCE & USE CASES)      -->
+    <!-- ========================================================= -->
+    <main id="panel-decision" class="space-y-6 panel-hidden">
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">Before: Standard Generative LLM Chain</h2>
+            <span class="px-2 py-0.5 rounded text-xs font-mono font-semibold bg-[var(--background)] border border-[var(--border)] text-[var(--warning)]">~1,800–3,200 ms</span>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="space-y-1">
+              <div class="flex justify-between text-[var(--muted-foreground)]"><span>1. Separate STT / OCR pre-processing</span><span class="font-mono">~450 ms</span></div>
+              <div class="h-2.5 rounded-full bg-[var(--background)] overflow-hidden"><div class="h-full rounded-full" style="width:24%;background:var(--muted-foreground);"></div></div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[var(--muted-foreground)]"><span>2. Sequential LLM calls + JSON streaming</span><span class="font-mono">~1,600 ms</span></div>
+              <div class="h-2.5 rounded-full bg-[var(--background)] overflow-hidden"><div class="h-full rounded-full" style="width:78%;background:var(--warning);"></div></div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[var(--muted-foreground)]"><span>3. Retry / schema parsing &amp; confidence guesswork</span><span class="font-mono">~400 ms</span></div>
+              <div class="h-2.5 rounded-full bg-[var(--background)] overflow-hidden"><div class="h-full rounded-full" style="width:22%;background:var(--error);"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border-2 border-[var(--primary)] rounded-xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">After: Gemini Decision 1 (Single Forward Pass)</h2>
+            <span class="px-2 py-0.5 rounded text-xs font-mono font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">~150–250 ms</span>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="space-y-1">
+              <div class="flex justify-between font-medium"><span>Native multimodal input (voice, text, image, PDF)</span><span class="font-mono text-[var(--success)]">0 extra hops</span></div>
+              <div class="h-2.5 rounded-full bg-[var(--background)] overflow-hidden"><div class="h-full rounded-full" style="width:10%;background:var(--success);"></div></div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between font-medium"><span>Up to 1,000 parallel typed checks · 0 output tokens</span><span class="font-mono text-[var(--success)]">~200 ms</span></div>
+              <div class="h-2.5 rounded-full bg-[var(--background)] overflow-hidden"><div class="h-full rounded-full" style="width:12%;background:var(--primary);"></div></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-sm font-bold font-mono text-[var(--primary)]">8–12×</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Faster routing</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-sm font-bold font-mono text-[var(--success)]">0</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Output tokens</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-sm font-bold font-mono">1,000</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Checks / call</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+          <div>
+            <h2 class="text-base font-bold">How Each Bot Uses Gemini Decision 1</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Switch tabs to inspect the exact parallel checks, calibrated confidence, and deterministic code actions.</p>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto whitespace-nowrap">
+            <button data-uc="petra" class="uc-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Petra</button>
+            <button data-uc="angkor" class="uc-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--background)] border border-[var(--border)]">Angkor</button>
+            <button data-uc="greenwich" class="uc-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--background)] border border-[var(--border)]">Greenwich</button>
+            <button data-uc="machu" class="uc-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--background)] border border-[var(--border)]">Machu</button>
+          </div>
+        </div>
+        <div id="uc-content" class="space-y-4"></div>
+      </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- PANEL 3: ANGKOR'S 4-STAGE MENU PIPELINE                   -->
+    <!-- ========================================================= -->
+    <main id="panel-menu" class="space-y-6 panel-hidden">
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div>
+            <h2 class="text-base font-bold">Angkor's 4-Stage Voice &amp; Dietary Pipeline</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Upgraded directly from the <code class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">interactive-menu</code> prototype — same deterministic reducer, zero ordering in MVP, native audio via Gemini Decision 1.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-mono bg-[var(--background)] border border-[var(--border)] text-[var(--success)]">Zero LLM Text Lag</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">1. Diner Input</div>
+            <div class="text-sm font-semibold">Voice, Text, or Tap</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Multilingual speech (English, Arabic, Spanish, etc.) goes straight to Decision 1 with active guest context—no 2-hop STT lag.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border-2 border-[var(--primary)] space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">2. Gemini Decision 1</div>
+            <div class="text-sm font-semibold">Parallel Typed Checks</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Evaluates <code class="font-mono">noul()</code> + <code class="font-mono">choice()</code> in ~200ms: intent, action (<code class="font-mono">setup_party / inspect / filter / switch / clear</code>), dish, and dietary rules.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">3. Deterministic Reducer</div>
+            <div class="text-sm font-semibold">Pure State Patch</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Code updates guest profiles and safe-dish visibility deterministically—no hallucinations, no ordering/cart state in MVP.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">4. Visual Menu UI</div>
+            <div class="text-sm font-semibold">Instant Spotlight &amp; Filters</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Dims unsafe dishes (Kosher, Halal, allergies), opens Visual Ingredient Spotlight tiles, and shows Greenwich "Read Raves."</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-[var(--muted-foreground)]">Trace a real diner utterance:</span>
+            <button data-trace="0" class="trace-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">"We're 4, one only eats Kosher"</button>
+            <button data-trace="1" class="trace-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)]">"What's inside the Birria Tacos?"</button>
+            <button data-trace="2" class="trace-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)]">"I have a severe peanut allergy"</button>
+            <button data-trace="3" class="trace-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)]">"Now show everything for the rest of us"</button>
+          </div>
+          <div id="trace-result" class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-[var(--border)] text-xs"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Persistent MVP Guardrails Footer -->
+    <footer class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+        Locked MVP Guardrails
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)]">No Kyoto (Post-MVP)</span>
+        <span class="px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)]">No Ordering / POS (Post-MVP)</span>
+        <span class="px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)]">Owner-Verified Allergy &amp; Dietary Tags</span>
+        <span class="px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)]">Pluggable Decision 1 Adapter</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    const mainTabBtns = document.querySelectorAll('.main-tab-btn');
+    const panels = {
+      squad: document.getElementById('panel-squad'),
+      decision: document.getElementById('panel-decision'),
+      menu: document.getElementById('panel-menu')
+    };
+
+    mainTabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.mainTab;
+        mainTabBtns.forEach(b => {
+          const active = b.dataset.mainTab === target;
+          b.className = active
+            ? 'main-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition'
+            : 'main-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] transition';
+        });
+        Object.entries(panels).forEach(([k, el]) => {
+          el.classList.toggle('panel-hidden', k !== target);
+        });
+      });
+    });
+
+    const botBtns = document.querySelectorAll('.bot-filter-btn');
+    const nodes = document.querySelectorAll('[data-node]');
+    const edges = document.querySelectorAll('[data-edge]');
+    const cards = document.querySelectorAll('[data-card]');
+    let activeBot = 'all';
+
+    function selectBot(bot) {
+      activeBot = bot;
+      botBtns.forEach(b => {
+        const active = b.dataset.bot === bot;
+        b.className = active
+          ? 'bot-filter-btn px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'bot-filter-btn px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--background)] border border-[var(--border)]';
+      });
+      if (bot === 'all') {
+        nodes.forEach(n => n.classList.remove('dimmed'));
+        edges.forEach(e => e.classList.remove('dimmed'));
+        cards.forEach(c => { c.classList.remove('dimmed'); c.style.borderColor = ''; });
+        return;
+      }
+      nodes.forEach(n => {
+        const id = n.dataset.node;
+        n.classList.toggle('dimmed', !(id === bot || (bot === 'petra' && id === 'owner')));
+      });
+      edges.forEach(e => {
+        const tags = (e.dataset.edge || '').split(' ');
+        e.classList.toggle('dimmed', !tags.includes(bot));
+      });
+      cards.forEach(c => {
+        const active = c.dataset.card === bot;
+        c.classList.toggle('dimmed', !active);
+        c.style.borderColor = active ? 'var(--primary)' : '';
+      });
+    }
+
+    botBtns.forEach(b => b.addEventListener('click', () => selectBot(b.dataset.bot)));
+    nodes.forEach(n => n.addEventListener('click', () => selectBot(n.dataset.node === 'owner' ? 'petra' : n.dataset.node)));
+    cards.forEach(c => c.addEventListener('click', () => selectBot(activeBot === c.dataset.card ? 'all' : c.dataset.card)));
+
+    const useCases = {
+      petra: {
+        title: "Petra — Routing, Guardrails & Confidence Escalation",
+        meta: "180 ms · 4 parallel checks · 0 output tokens",
+        input: "\"Mark the lamb platter sold out and post a 20% off lunch deal on Google Maps for today.\"",
+        checks: [
+          { type: "choice", q: "Which bots are needed?", a: "Angkor + Greenwich", p: 96, c: "var(--success)" },
+          { type: "yes/no", q: "Requires owner approval (public promo)?", a: "Yes", p: 94, c: "var(--warning)" },
+          { type: "yes/no", q: "Did owner specify promo end time?", a: "Uncertain → Ask owner", p: 58, c: "var(--error)" }
+        ],
+        code: "Low confidence (58% < 80% threshold) on end time → Petra sends a 1-tap approval card asking to confirm 'until 3 PM'."
+      },
+      angkor: {
+        title: "Angkor — Spoken Multimodal Dietary & Group Filtering",
+        meta: "210 ms · 120 parallel dish×rule checks · Native Audio",
+        input: "\"We're 3 adults and 1 kid. One of us only eats Kosher and has a peanut allergy.\"",
+        checks: [
+          { type: "yes/no", q: "Classic Smash Burger (beef + cheddar) → Kosher?", a: "No (meat + dairy)", p: 99, c: "var(--warning)" },
+          { type: "yes/no", q: "Grilled Lemon Herb Chicken → Kosher & Nut-Free?", a: "Yes (safe)", p: 95, c: "var(--success)" },
+          { type: "score", q: "Crispy Fries & Guacamole → Kid & Shareable?", a: "4.8 / 5", p: 93, c: "var(--success)" }
+        ],
+        code: "Menu instantly dims unsafe dishes for Guest 1 while keeping shared & kid-friendly picks visible."
+      },
+      greenwich: {
+        title: "Greenwich — Batch Review Triage & 'Read Raves'",
+        meta: "230 ms · 25 Google reviews in 1 batch call",
+        input: "2★: \"Waited 45 mins at lunch.\" | 5★: \"Birria Quesatacos are unreal—best in London!\"",
+        checks: [
+          { type: "yes/no", q: "2★ Review: Escalate to Petra?", a: "Yes (≤3★ complaint)", p: 98, c: "var(--warning)" },
+          { type: "yes/no", q: "2★ Review: Matches 'slow lunch' cluster?", a: "Yes (3rd this week → Signal)", p: 92, c: "var(--warning)" },
+          { type: "score", q: "5★ Review: Dish rave quality for Angkor?", a: "4.9 / 5 (Birria)", p: 96, c: "var(--success)" }
+        ],
+        code: "Auto-replies to 5★, pushes Birria rave onto Angkor's menu card, and alerts Petra on the 3-complaints/week signal."
+      },
+      machu: {
+        title: "Machu — Competitor Pain-Point Clustering & Play Ranking",
+        meta: "240 ms · 100 rival reviews + 5 candidate plays",
+        input: "100 reviews across 5 local rivals + UK delivery-app lunch prices + 5 candidate plays.",
+        checks: [
+          { type: "yes/no", q: "≥3 rivals have recurring 'slow lunch' complaints?", a: "Yes (9 reviews)", p: 95, c: "var(--success)" },
+          { type: "score", q: "Play #1: '15-Min £12 Express Lunch' evidence", a: "4.7 / 5 (Keep)", p: 94, c: "var(--success)" },
+          { type: "score", q: "Play #4: 'Late-night dessert deal' evidence", a: "1.8 / 5 (Drop)", p: 89, c: "var(--error)" }
+        ],
+        code: "Drops weak ideas automatically and routes only the top quote-backed counter-offer to Petra."
+      }
+    };
+
+    const ucBtns = document.querySelectorAll('.uc-btn');
+    const ucContent = document.getElementById('uc-content');
+
+    function renderUC(key) {
+      const uc = useCases[key];
+      ucBtns.forEach(b => {
+        const active = b.dataset.uc === key;
+        b.className = active
+          ? 'uc-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'uc-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--background)] border border-[var(--border)]';
+      });
+      ucContent.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">${uc.title}</h3>
+          <span class="px-2.5 py-1 rounded-full text-xs font-mono bg-[var(--background)] border border-[var(--border)] text-[var(--primary)]">${uc.meta}</span>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-sm italic">${uc.input}</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          ${uc.checks.map(ch => `
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+              <div class="flex justify-between items-center">
+                <span class="px-1.5 py-0.5 rounded text-xs font-mono bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${ch.type}</span>
+                <span class="text-xs font-mono font-semibold" style="color:${ch.c}">${ch.p}% conf</span>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]">${ch.q}</div>
+              <div class="text-sm font-semibold">${ch.a}</div>
+              <div class="h-1.5 rounded-full bg-[var(--card)] overflow-hidden">
+                <div class="h-full rounded-full" style="width:${ch.p}%;background:${ch.c};"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+          <strong class="text-[var(--success)]">Deterministic Code Action:</strong>
+          <span class="text-[var(--foreground)]"> ${uc.code}</span>
+        </div>
+      `;
+    }
+    ucBtns.forEach(b => b.addEventListener('click', () => renderUC(b.dataset.uc)));
+    renderUC('petra');
+
+    const traces = [
+      {
+        d1: "is_actionable: 0.97 · action: setup_party · party: 4 · rules: [kosher]",
+        reducer: "Creates Guest 1 (Kosher) + Guests 2–4; sets activeGuest = Guest 1; applies Kosher filter.",
+        ui: "Dims every non-Kosher dish (e.g. Smash Burger, Birria Tacos) in ~200ms; highlights Guest 1 pill."
+      },
+      {
+        d1: "is_actionable: 0.96 · action: inspect_dish · target_dish: birria_tacos",
+        reducer: "Sets inspectedDishId = 'birria_tacos' (keeps active filters intact).",
+        ui: "Brings forward Visual Ingredient & Allergen Spotlight with icon tiles + Greenwich 'Read Raves'."
+      },
+      {
+        d1: "is_actionable: 0.98 · action: filter · allergen_exclude: [peanut]",
+        reducer: "Appends 'peanut_free' to activeGuest rules; flags owner-verified allergen tags only.",
+        ui: "Instantly hides peanut-containing items + displays server-confirmation safety reminder."
+      },
+      {
+        d1: "is_actionable: 0.95 · action: switch_guest / clear_filters · target: guests_2_to_4",
+        reducer: "Switches activeGuest to Guest 2 (unrestricted) while preserving Guest 1's Kosher profile.",
+        ui: "Unlocks full menu visually so the rest of the table can browse freely."
+      }
+    ];
+
+    const traceBtns = document.querySelectorAll('.trace-btn');
+    const traceResult = document.getElementById('trace-result');
+
+    function renderTrace(idx) {
+      const t = traces[idx];
+      traceBtns.forEach(b => {
+        const active = Number(b.dataset.trace) === idx;
+        b.className = active
+          ? 'trace-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'trace-btn px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)]';
+      });
+      traceResult.innerHTML = `
+        <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1">
+          <div class="font-semibold text-[var(--primary)]">Gemini Decision 1 Output</div>
+          <div class="font-mono text-[var(--foreground)]">${t.d1}</div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1">
+          <div class="font-semibold text-[var(--foreground)]">Deterministic Reducer</div>
+          <div class="text-[var(--muted-foreground)]">${t.reducer}</div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1">
+          <div class="font-semibold text-[var(--success)]">Instant Menu UI Result</div>
+          <div class="text-[var(--foreground)]">${t.ui}</div>
+        </div>
+      `;
+    }
+    traceBtns.forEach(b => b.addEventListener('click', () => renderTrace(Number(b.dataset.trace))));
+    renderTrace(0);
+  </script>
+</body>
+</html>
